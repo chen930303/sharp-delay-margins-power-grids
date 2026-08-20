@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the associated article and archived release."
+title: "Delay--inertia co-design of inverter-dominated smart grids: reproducibility package"
+type: software
+authors:
+  - family-names: Wu
+    given-names: Chen
+    email: wuchen@aust.edu.cn
+    affiliation: "Anhui University of Science and Technology"
+version: 1.0.0
+date-released: 2026-08-13
+license: BSD-3-Clause
+repository-code: "https://github.com/chen930303/sharp-delay-margins-power-grids"
+keywords:
+  - grid-forming inverter
+  - time delay
+  - asynchronous communication
+  - distributed control
+  - certified decay rate
+  - power systems
+  - distributed averaging PI
+  - electromagnetic transient simulation

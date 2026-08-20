@@ -1,0 +1,23 @@
+{
+  "title": "Delay--inertia co-design of inverter-dominated smart grids: reproducibility package",
+  "description": "Code, replayable delay traces, generated data, a communication-age--recovery-rate certificate, locked DAPI calibration, and component-level explicit-switching EMT results for asynchronous inverter-dominated grids.",
+  "creators": [
+    {
+      "name": "Wu, Chen",
+      "affiliation": "Anhui University of Science and Technology"
+    }
+  ],
+  "license": "bsd-3-clause",
+  "upload_type": "software",
+  "keywords": [
+    "grid-forming inverter",
+    "communication delay",
+    "asynchronous network",
+    "distributed control",
+    "certified decay rate",
+    "power system stability",
+    "distributed averaging PI",
+    "electromagnetic transient simulation"
+  ],
+  "access_right": "open"
+}

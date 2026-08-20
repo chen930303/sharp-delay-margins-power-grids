@@ -1,0 +1,7 @@
+Highlights
+
+- Exact modal margins expose a closed-form virtual-inertia delay paradox.
+- A scalar test links information-age bounds to guaranteed recovery rates.
+- Node-wise tuning handles measurable asynchronous delays without rate bounds.
+- Locked DAPI tests reveal recovery and control-effort trade-offs across scales.
+- A 10-kHz PWM/LCL EMT test resolves sag, current, and DC-link stress.

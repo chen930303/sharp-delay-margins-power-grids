@@ -1,0 +1,13 @@
+file_pattern,unit_of_observation,description
+modal_root_continuation.csv,delay factor,Continued characteristic root and residual around the exact crossing
+modal_trajectories.csv,time and delay factor,Scalar DDE modal position and velocity
+modal_delay_trajectories.csv,time and delay factor,Constant-delay inputs used in scalar DDE replay
+case*_packet_delay_trace.csv,time and directed link,Held source timestamp and effective information age
+case*_trajectories.csv,"time, controller, node","Downsampled angle, frequency and supplementary power trajectories"
+case*_metrics.csv,controller,"Performance, effort and phase-security metrics"
+case*_parameters.csv,node,"Inertia, gains, q values and certified damping"
+certified_decay_rate.csv,case and admissible delay bound,Fixed-weight uniform exponential decay-rate certificate
+averaged_converter_trajectories.csv,time and node,"Filtered, saturated power-actuator stress-test trajectories"
+dapi_calibration.csv,candidate gain pair,Fixed-grid synchronous-training sweep for the matched-damping DAPI benchmark
+switching_emt_*.csv,time or experiment,"Explicit two-level PWM bridge, LCL filter and DC-link EMT stress test"
+validation_summary.json,experiment,Machine-readable roll-up and integration convergence checks

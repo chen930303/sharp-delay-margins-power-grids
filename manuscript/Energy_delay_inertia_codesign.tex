@@ -1,0 +1,973 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,multirow,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{
+  hidelinks,
+  pdftitle={Delay--inertia co-design of inverter-dominated smart grids: exact margins and asynchronous distributed stabilisation},
+  pdfauthor={Chen Wu},
+  pdfkeywords={grid-forming inverter, communication delay, virtual inertia, distributed control, delay margin}
+}
+\usepackage{lineno}
+\usepackage{enumitem}
+\emergencystretch=2em
+
+\journal{Energy}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\one}{\bm{1}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\real}{\operatorname{Re}}
+\newcommand{\imag}{\operatorname{Im}}
+\newcommand{\atanT}{\operatorname{atan2}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\G}{\mathcal{G}}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Delay--inertia co-design of inverter-dominated smart grids: exact margins and asynchronous distributed stabilisation}
+\date{}
+
+\author[a,b]{Chen Wu\corref{cor1}}
+\ead{wuchen@aust.edu.cn}
+\cortext[cor1]{Corresponding author.}
+
+\address[a]{School of Mathematical and Big Data, Anhui University of Science and Technology, Huainan 232001, China}
+\address[b]{University of Science and Technology of China--Anhui University of Science and Technology Research Center for Basic Disciplines in Mathematics, Hefei 230000, China}
+
+\begin{abstract}
+High renewable penetration couples grid-forming inverter dynamics to non-deterministic communication, yet virtual inertia and latency are usually tuned separately. This paper develops a delay--inertia co-design framework with two distinct guarantees. For a canonical modal grid with a common delay, imaginary-axis crossings follow from a quadratic polynomial in squared frequency, giving the exact endpoint of the stable-delay interval without frequency gridding. The formula reveals an inertia--delay paradox: additional virtual inertia can change a delay-independent regime into one with a finite margin. For heterogeneous grids, a receiver-side current-self/remote-delayed controller converts each overdamped local angle channel into an externally positive system. A weighted static-gain inequality guarantees local exponential stability for every measurable asynchronous-delay trajectory within a prescribed finite information-age bound, without delay measurement, rate bounds, Laplacian eigenvalues, or matrix inequalities. A one-dimensional certificate maps that bound to a guaranteed recovery rate; at \(H=0.90\)~s it gives 0.0327 and 0.0294~s\(^{-1}\) for case39 and case118. The exact benchmark margin is 1.70168. Packet-level nonlinear experiments remain phase-secure at realised ages of 0.917/0.930~s. A locked, matched-damping distributed-averaging PI benchmark settles earlier on its case39 calibration scale, whereas the proposed design transfers unchanged to case118 and reaches the restoration threshold within 40~s. An explicit 10-kHz two-level bridge test with an LCL filter, DC link, current limiting, and a 50\% voltage sag supports component-level feasibility. The rules connect inertia, communication quality, recovery speed, and converter reserve while separating analytical and EMT claims.
+\end{abstract}
+
+\begin{keyword}
+Grid-forming inverter \sep smart grid \sep virtual inertia \sep communication delay \sep distributed control \sep delay margin \sep positive system
+\end{keyword}
+
+\end{frontmatter}
+
+\linenumbers
+
+\section{Introduction}
+\label{sec:intro}
+
+Replacing synchronous generation with inverter-interfaced renewables changes both the physical time scales and control architecture of power systems \cite{Milano18,NRELroadmap}. Grid-forming (GFM) inverters provide voltage formation, frequency support, and synthetic inertia \cite{Guerrero11,SimpsonPorco13,Schiffer14}, while their secondary coordination increasingly relies on digital networks. Latency, jitter, packet reordering, and temporary congestion therefore become closed-loop energy-system constraints.
+
+Existing delay studies use eigenanalysis, Lyapunov--Krasovskii functionals, scattering transformations, primal--dual redesign, predictors, and supplementary local feedback \cite{Coelho17,SchifferFridman16,Koerts21,Li24,Xu22,Hamad24,Kang24}. Schiffer et al. establish sufficient delay-dependent robustness for distributed averaging under heterogeneous delays and communication failures \cite{SchifferFridman16}. Koerts et al. obtain stability under arbitrary constant delays by transmitting scattering variables \cite{Koerts21}, while Li et al. redesign primal--dual secondary control for delay-independent stability and operational constraints \cite{Li24}. Xu et al. expose heterogeneous-delay effects under fully distributed control \cite{Xu22}, and Hamad et al. combine supplementary feedback with controller-in-the-loop evidence \cite{Hamad24}. These works leave a complementary question: can an untransformed neighbour-state channel expose an exact inertia--delay mechanism, yield a node-wise rule for measurable asynchronous information age, and quantify the recovery rate sacrificed as that age increases?
+
+No single theorem is expected to be both exact for arbitrary heterogeneous delays and locally scalable. We therefore separate a sharp canonical diagnosis from a robust heterogeneous design. Table~\ref{tab:positioning} states the distinction from the closest approaches before the mathematical development.
+
+\begin{table}[htbp]
+\centering
+\caption{Positioning against the closest communication-delay studies. ``Arbitrary'' in Ref.~\cite{Koerts21} refers to constant link delays within its scattering-transformed architecture.}
+\label{tab:positioning}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}@{}}
+\toprule
+Study & Architecture & Delay model & Main result/evidence\\
+\midrule
+Schiffer et al. \cite{SchifferFridman16} & Distributed averaging & Heterogeneous; topology failures & Sufficient delay-dependent LKF test\\
+Koerts et al. \cite{Koerts21} & Scattering-transformed DAI & Arbitrary constant link delays & Stability and optimal steady operation\\
+Li et al. \cite{Li24} & Redesigned primal--dual control & Delay-independent; constant links & Optimal control with operational constraints\\
+Xu et al. \cite{Xu22} & Fully distributed secondary control & Heterogeneous measurement/control delays & Delay properties; 7-/69-bus studies\\
+Hamad et al. \cite{Hamad24} & Supplementary local feedback & Communication-delay scenarios & Simulink and CIL validation\\
+This work & Current-self/remote-delayed state channel & Measurable asynchronous age in \([0,H]\) & Exact benchmark; local rule; certified rate; packet/EMT tests\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The main contributions are as follows.
+
+\begin{enumerate}[leftmargin=*]
+\item For a homogeneous virtual-inertia network with a proportional delayed Laplacian, the exact connected stable-delay interval is obtained from a quadratic polynomial in \(\omega^2\), without frequency sweeping.
+
+\item The formula uncovers an inertia--delay paradox and a closed-form critical inertia separating delay-independent and finite-margin regimes.
+
+\item For heterogeneous GFM units, external positivity and weighted small gain give a node-wise controller certificate for every measurable asynchronous delay in \([0,H]\). A scalar test certifies recovery versus \(H\), and its inverse gives an explicit information-age budget for a target rate.
+
+\item The inequalities become co-design rules for damping, virtual inertia, information age, recovery rate, and active-power headroom.
+
+\item Root continuation and direct delay trajectories verify the boundary. Packet-level case39/case118 studies use a locked matched-damping DAPI comparison, followed by a two-level PWM/LCL component test.
+\end{enumerate}
+
+Sections~\ref{sec:model}--\ref{sec:power} develop the models, results, and co-design interpretation; Section~\ref{sec:proofs} gives the proofs. Section~\ref{sec:validation} reports reproducible modal, network, baseline, and converter tests, followed by limitations and conclusions.
+
+\section{Power-network model and communication architectures}
+\label{sec:model}
+
+\subsection{Reduced grid-forming dynamics}
+
+Consider a connected lossless AC network \(\G_p=(\V,\E_p)\), with \(\V=\{1,\ldots,n\}\). In a frame rotating at the nominal angular frequency \(\omega_0\), the reduced outer-loop dynamics are
+\begin{align}
+ \dot\delta_i(t)&=\omega_i(t), \label{eq:model1}\\
+ M_i\dot\omega_i(t)&=P_i-D_i\omega_i(t)
+ -\sum_{j\in\mathcal N_i^p}B_{ij}\sin\!\left(\delta_i(t)-\delta_j(t)\right)+u_i(t),
+ \label{eq:model2}
+\end{align}
+where \(M_i>0\) is the physical or virtual inertia, \(D_i>0\) is the primary damping/inverse droop coefficient, \(B_{ij}=B_{ji}>0\) is the synchronising coefficient, \(P_i\) is the net constant power injection, and \(u_i\) is the supplementary control input. Model \eqref{eq:model1}--\eqref{eq:model2} is a standard outer-loop representation of droop-controlled, virtual-synchronous-machine, or matching-controlled GFM resources after fast inner-loop reduction \cite{SimpsonPorco13,Schiffer14}. Its use is restricted here to electromechanical/outer-control time scales; higher-fidelity component-level validation is reported in Section~\ref{sec:validation}.
+
+Let \((\delta^*,0)\) be the desired synchronous operating point. A constant vector \(u^*\) is selected such that
+\begin{equation}
+ P_i+u_i^*=\sum_{j\in\mathcal N_i^p}B_{ij}\sin(\delta_i^*-\delta_j^*).
+ \label{eq:equilibrium}
+\end{equation}
+We assume the standard phase-cohesiveness security condition \cite{DorflerBullo12}
+\begin{equation}
+ \gamma^*:=\max_{\{i,j\}\in\E_p}|\delta_i^*-\delta_j^*|<\frac{\pi}{2}.
+ \label{eq:security}
+\end{equation}
+The equilibrium synchronising weights are
+\begin{equation}
+ c_{ij}:=B_{ij}\cos(\delta_i^*-\delta_j^*)>0,
+ \qquad \{i,j\}\in\E_p,
+ \label{eq:cij}
+\end{equation}
+and \(L_p^*\) denotes the corresponding weighted Laplacian.
+
+\subsection{Asynchronous communication}
+
+Let \(\G_c=(\V,\E_c)\) be a directed communication graph. A packet sent by node \(j\) and used by node \(i\) at time \(t\) contains a time-stamped value sampled at \(t-\tau_{ij}(t)\). The delay functions are assumed measurable and locally essentially bounded, with
+\begin{equation}
+ 0\le \tau_{ij}(t)\le H,\qquad (j,i)\in\E_c,\quad t\ge0,
+ \label{eq:delaybound}
+\end{equation}
+for a prescribed finite \(H\). Neither differentiability nor a constraint of the form \(\dot\tau_{ij}<1\) is imposed. Packet holding can be included by interpreting \(t-\tau_{ij}(t)\) as the time stamp of the most recently accepted packet. Persistent packet loss, which may make the information age unbounded, is outside \eqref{eq:delaybound} and is discussed in Section~\ref{sec:discussion}.
+
+Define the errors
+\begin{equation}
+ e_i(t):=\delta_i(t)-\delta_i^*,\qquad \dot e_i(t)=\omega_i(t).
+ \label{eq:error}
+\end{equation}
+We study the implementable receiver-side current-self/remote-delayed law
+\begin{align}
+u_i(t)=u_i^*&-k_i^\omega\omega_i(t)-g_i e_i(t)
+-\sum_{j\in\mathcal N_i^c}a_{ij}\left[e_i(t)-e_j(t-\tau_{ij}(t))\right],
+\label{eq:newcontroller}
+\end{align}
+where \(k_i^\omega\ge0\), \(g_i\ge0\), and \(a_{ij}\ge0\). The self value requires no communication; hence it is naturally available at the current time. At an anchored node, \(e_i\) is measured relative to a nominal phase reference supplied by its local oscillator or a synchronised reference channel; the theorem requires at least one such reference in every source component. This point is important: delaying a locally measured quantity by a link-dependent delay is not the default implementation of a distributed controller. A time-aligned alternative based on buffering is introduced only in the modal benchmark below, where it serves to expose an exact delay mechanism.
+
+\subsection{Local nonlinear error equation}
+
+Subtracting \eqref{eq:equilibrium} from \eqref{eq:model2} and using \eqref{eq:newcontroller} gives
+\begin{align}
+M_i\ddot e_i+\bar D_i\dot e_i+g_ie_i
+&+\sum_{j\in\mathcal N_i^p}B_{ij}\bigl[\sin(\delta_i^*+e_i-\delta_j^*-e_j)
+-\sin(\delta_i^*-\delta_j^*)\bigr]\nonumber\\
+&+\sum_{j\in\mathcal N_i^c}a_{ij}e_i(t)
+=\sum_{j\in\mathcal N_i^c}a_{ij}e_j(t-\tau_{ij}(t)),
+\label{eq:nonlinearerror}
+\end{align}
+where \(\bar D_i=D_i+k_i^\omega\). Linearisation at the operating point yields
+\begin{align}
+M_i\ddot e_i(t)+\bar D_i\dot e_i(t)+q_i e_i(t)
+=\sum_{j\in\mathcal N_i^p}c_{ij}e_j(t)
++\sum_{j\in\mathcal N_i^c}a_{ij}e_j(t-\tau_{ij}(t)),
+\label{eq:linearasync}
+\end{align}
+with
+\begin{equation}
+ q_i:=g_i+\sum_{j\in\mathcal N_i^p}c_{ij}
+ +\sum_{j\in\mathcal N_i^c}a_{ij}.
+ \label{eq:qi}
+\end{equation}
+
+\section{Principal results}
+\label{sec:results}
+
+This section states all principal results. Their detailed proofs are postponed to Section~\ref{sec:proofs}.
+
+\subsection{Exact margin in a modal benchmark}
+
+To isolate the mechanism producing a finite delay margin, consider the homogeneous linear benchmark, which combines the modal structure of Laplacian-coupled power networks with the inertia--delay mechanism studied in delayed oscillator systems \cite{Prousalis22}:
+\begin{equation}
+ M\ddot e(t)+D\dot e(t)+L_p e(t)+\kappa L_p e(t-\tau)=0,
+ \label{eq:benchmark}
+\end{equation}
+where \(M,D,\kappa>0\), \(L_p=L_p^\top\ge0\) is a connected Laplacian, and a common delay \(\tau\) is realised by time-stamped buffering. The delayed Laplacian term represents a time-aligned relative correction formed from one network snapshot. It is deliberately used as a canonical benchmark, not as a model of independent receiver delays.
+
+Let
+\begin{equation}
+0=\lambda_1<\lambda_2\le\cdots\le\lambda_n
+\label{eq:eigenvalues}
+\end{equation}
+be the eigenvalues of \(L_p\). The rotational mode \(\lambda_1=0\) is removed by working on \(\one^\perp\).
+
+For each \(k=2,\ldots,n\), define
+\begin{equation}
+F_k(y):=M^2y^2+(D^2-2M\lambda_k)y+\lambda_k^2(1-\kappa^2),
+\label{eq:Fk}
+\end{equation}
+and let \(\mathcal Y_k\) be the set of its positive roots. For \(y\in\mathcal Y_k\), put \(\omega=\sqrt y\) and
+\begin{equation}
+ \vartheta_k(\omega):=\operatorname{mod}_{2\pi}
+ \atanT\!\left(D\omega,M\omega^2-\lambda_k\right)\in[0,2\pi),
+ \label{eq:thetaomega}
+\end{equation}
+where \(\operatorname{mod}_{2\pi}\) returns the representative in \([0,2\pi)\). Define
+\begin{equation}
+ \tau_k^{\mathrm{cr}}:=
+ \begin{cases}
+ \displaystyle\min_{y\in\mathcal Y_k}\frac{\vartheta_k(\sqrt y)}{\sqrt y},&\mathcal Y_k\ne\varnothing,\\[3mm]
+ +\infty,&\mathcal Y_k=\varnothing,
+ \end{cases}
+ \qquad
+ \tau_{\mathrm{cr}}:=\min_{k\ge2}\tau_k^{\mathrm{cr}}.
+ \label{eq:taucrit}
+\end{equation}
+
+\begin{theorem}[Exact first stability-loss delay]
+\label{thm:exact}
+The equilibrium of \eqref{eq:benchmark} restricted to \(\one^\perp\) is exponentially stable at \(\tau=0\). If \(\tau_{\mathrm{cr}}<\infty\), it is exponentially stable for every \(0\le\tau<\tau_{\mathrm{cr}}\), and at \(\tau=\tau_{\mathrm{cr}}\) at least one characteristic pair lies on the imaginary axis. Moreover, the crossing at the smallest critical delay is from left to right whenever the corresponding root \(y\) of \(F_k\) is simple and \(F_k'(y)>0\). Consequently, \(\tau_{\mathrm{cr}}\) is the exact endpoint of the connected stable-delay interval containing zero. If \(\mathcal Y_k=\varnothing\) for every \(k\ge2\), the system is exponentially stable for all \(\tau\ge0\).
+\end{theorem}
+
+When the delayed correction is no stronger than the instantaneous electrical stiffness, the no-crossing condition can be reduced to a closed-form inertia threshold. The following corollary makes this reduction explicit and identifies the most restrictive network mode.
+
+\begin{corollary}
+\label{cor:DI}
+Assume \(0<\kappa\le1\). The modal benchmark \eqref{eq:benchmark} is exponentially stable on \(\one^\perp\) for every \(\tau\ge0\) if and only if, for every \(k\ge2\),
+\begin{equation}
+\begin{cases}
+D^2\ge2M\lambda_k, &\text{or}\\[1mm]
+\displaystyle
+\kappa<\frac{D}{2M\lambda_k}\sqrt{4M\lambda_k-D^2},
+&D^2<2M\lambda_k.
+\end{cases}
+\label{eq:DIeach}
+\end{equation}
+It is sufficient and necessary to impose \eqref{eq:DIeach} at \(\lambda_n\). Equivalently, for fixed \(0<\kappa<1\), delay-independent stability holds if and only if
+\begin{equation}
+ M<M_{\mathrm{crit}}:=
+ \frac{D^2}{2\lambda_n\bigl(1-\sqrt{1-\kappa^2}\bigr)}
+ =\frac{D^2\bigl(1+\sqrt{1-\kappa^2}\bigr)}{2\kappa^2\lambda_n}.
+\label{eq:Mcrit}
+\end{equation}
+At equality a limiting double condition is reached; for \(M>M_{\mathrm{crit}}\), the stable component has a finite exact margin given by \eqref{eq:taucrit}.
+\end{corollary}
+
+Equation \eqref{eq:Mcrit} is the analytical inertia--delay paradox: increasing virtual inertia, often introduced to improve the frequency nadir, can destroy delay-independent stability unless damping is increased simultaneously.
+
+\subsection{Asynchronous stabilisation of heterogeneous networks}
+
+For the heterogeneous system \eqref{eq:linearasync}, let
+\begin{equation}
+Q:=\diag(q_1,\ldots,q_n),\qquad
+C:=[c_{ij}]_{i\ne j},\qquad A:=[a_{ij}],
+\label{eq:QCA}
+\end{equation}
+where absent edges have zero weight and diagonal entries of \(C,A\) are zero. The matrix \(C+A\) is nonnegative. Anchoring is encoded by \(g=(g_i)\ge0\). Throughout, the directed graph of \(C+A\) contains the arc \(j\to i\) whenever \((C+A)_{ij}>0\); source strongly connected components are understood with this orientation.
+
+\begin{theorem}[Scalable asynchronous-delay certificate]
+\label{thm:async}
+Suppose that
+\begin{equation}
+ \bar D_i^2\ge4M_iq_i,\qquad i=1,\ldots,n,
+ \label{eq:overdamp}
+\end{equation}
+and that there exists a vector \(v\gg0\) such that
+\begin{equation}
+ (C+A)v<Qv.
+ \label{eq:weightedSG}
+\end{equation}
+Then, for every prescribed finite \(H>0\), the zero solution of \eqref{eq:linearasync} is exponentially stable uniformly over all measurable delays satisfying \eqref{eq:delaybound}. The algebraic conditions \eqref{eq:overdamp}--\eqref{eq:weightedSG} do not depend on \(H\), although the certified exponential rate may.
+
+If \(C+A\) is irreducible, \(g\ge0\), and at least one \(g_i>0\), then \eqref{eq:weightedSG} holds. More generally, it holds if every source strongly connected component of the directed graph induced by \(C+A\) contains an anchored node.
+\end{theorem}
+
+The theorem guarantees existence of an exponential rate for each finite \(H\), but energy-system design also needs a computable recovery-speed certificate. The next result extracts that rate from the same local quantities through a scalar search.
+
+\begin{corollary}
+\label{cor:rate}
+Under Theorem~\ref{thm:async}, fix a vector \(v\gg0\) satisfying \eqref{eq:weightedSG} and define
+\begin{align}
+ \bar\alpha&:=\min_i\frac{\bar D_i-\sqrt{\bar D_i^2-4M_iq_i}}{2M_i},
+ \label{eq:slowpole}\\
+ \Phi(\eta,H;v)&:=\max_i\frac{\displaystyle
+ \sum_jc_{ij}v_j+e^{\eta H}\sum_ja_{ij}v_j}
+ {v_i\bigl(M_i\eta^2-\bar D_i\eta+q_i\bigr)},
+ \qquad 0\le\eta<\bar\alpha.
+ \label{eq:Phi}
+\end{align}
+For every \(0<\eta<\bar\alpha\) satisfying \(\Phi(\eta,H;v)<1\), the uniform exponential estimate in Theorem~\ref{thm:async} holds with decay rate \(\eta\). The fixed-weight certified boundary
+\begin{equation}
+ \eta_{\rm cert}(H;v):=\sup\bigl(\{\eta\in(0,\bar\alpha):
+ \Phi(\eta,H;v)<1\}\cup\{0\}\bigr)
+ \label{eq:etacert}
+\end{equation}
+is positive for every finite \(H\) and nonincreasing in \(H\). Thus any rate strictly below \(\eta_{\rm cert}\) is certified, and the boundary is computable by a one-dimensional monotone search.
+
+Conversely, let \(0<\eta<\bar\alpha\) satisfy \(\Phi(\eta,0;v)<1\), set \(d_i(\eta)=M_i\eta^2-\bar D_i\eta+q_i\), and let \(\mathcal I_A=\{i:(Av)_i>0\}\). The largest information-age bound certified by this fixed weight and target rate is
+\begin{equation}
+ H_{\rm cert}(\eta;v):=
+ \min_{i\in\mathcal I_A}\frac1\eta
+ \log\!\left(\frac{v_id_i(\eta)-(Cv)_i}{(Av)_i}\right),
+ \label{eq:Hcert}
+\end{equation}
+with the minimum over an empty set defined as \(+\infty\). Every \(0\le H<H_{\rm cert}(\eta;v)\) is admissible. Equation~\eqref{eq:Hcert} therefore turns a recovery-rate requirement into an explicit communication information-age budget.
+\end{corollary}
+
+The preceding theorem is stated with the exact operating-point weights \(c_{ij}\). For plug-and-play tuning, the next corollary converts it into a node-wise damping rule and then removes the operating-point dependence by using \(c_{ij}\le B_{ij}\).
+
+\begin{corollary}
+\label{cor:local}
+If the physical and communication union graph is strongly connected and at least one \(g_i>0\), then a readily implementable sufficient design is
+\begin{equation}
+ k_i^\omega\ge
+ \left[2\sqrt{M_iq_i}-D_i\right]_+,
+ \qquad i=1,\ldots,n.
+\label{eq:kmin}
+\end{equation}
+An operating-point-independent version follows by replacing \(c_{ij}\) with \(B_{ij}\):
+\begin{equation}
+ \widehat q_i:=g_i+\sum_{j\in\mathcal N_i^p}B_{ij}
+ +\sum_{j\in\mathcal N_i^c}a_{ij},
+ \qquad
+ k_i^\omega\ge\left[2\sqrt{M_i\widehat q_i}-D_i\right]_+.
+\label{eq:krobust}
+\end{equation}
+Strict inequality may be imposed in \eqref{eq:kmin}--\eqref{eq:krobust} to provide numerical and modelling margin.
+\end{corollary}
+
+Uniform exponential stability of the linear family also controls the quadratic remainder of the AC power-flow map. This yields the following local result for the original nonlinear delayed grid.
+
+\begin{theorem}
+\label{thm:nonlinear}
+Assume the hypotheses of Theorem~\ref{thm:async} and the angle-security condition \eqref{eq:security}. For each fixed finite \(H\), the equilibrium \((\delta^*,0)\) of the nonlinear delayed system \eqref{eq:nonlinearerror} is locally exponentially stable, uniformly over the delay family \eqref{eq:delaybound}. In particular, there exists a neighbourhood of the equilibrium in the history space in which all electrical angle differences remain strictly inside \((-\pi/2,\pi/2)\), the frequencies converge to zero, and the phase differences converge to their scheduled values.
+\end{theorem}
+
+\subsection{Power-headroom feasibility}
+
+Let \(R_i^P>0\) be the active-power reserve available for supplementary control. In the operating tube
+\begin{equation}
+|\omega_i|\le\bar\omega_i,\qquad |e_i|\le r_i,\qquad
+|e_j(t-\tau_{ij}(t))|\le r_j,
+\label{eq:tube}
+\end{equation}
+controller \eqref{eq:newcontroller} satisfies
+\begin{equation}
+|u_i-u_i^*|\le k_i^\omega\bar\omega_i+g_ir_i
++\sum_{j\in\mathcal N_i^c}a_{ij}(r_i+r_j).
+\label{eq:powerbound}
+\end{equation}
+
+The stability lower bound on damping must be compatible with the finite active-power reserve of each converter. The next proposition gives a directly checkable interval for this compatibility.
+
+\begin{proposition}
+\label{prop:codesign}
+Assume that the source-component anchoring condition of Theorem~\ref{thm:async} holds and that \(\bar\omega_i>0\). The operating-point-independent local certificate and the sufficient reserve constraint \(|u_i-u_i^*|\le R_i^P\) are simultaneously satisfied by every \(k_i^\omega\) in the interval
+\begin{equation}
+\left[2\sqrt{M_i\widehat q_i}-D_i\right]_+
+\le k_i^\omega\le
+\frac{R_i^P-g_ir_i-\sum_ja_{ij}(r_i+r_j)}{\bar\omega_i},
+\label{eq:feasibleinterval}
+\end{equation}
+provided that its right-hand numerator is positive and the interval is nonempty. For a selected \(k_i^\omega\), the positivity part of the certificate can equivalently be written as the virtual-inertia ceiling
+\begin{equation}
+ M_i\le\frac{(D_i+k_i^\omega)^2}{4\widehat q_i}.
+\label{eq:Mceiling}
+\end{equation}
+The reserve inequality in \eqref{eq:feasibleinterval} must still be checked separately when \eqref{eq:Mceiling} is used. If \eqref{eq:feasibleinterval} is empty, delay-independent certification cannot be obtained by the proposed local design without changing at least one of the inertia, damping, coupling, anchoring, operating-tube, or reserve specifications.
+\end{proposition}
+
+\section{Sharp modal margin and the inertia--delay paradox}
+\label{sec:sharp}
+
+This section interprets Theorem~\ref{thm:exact} before its detailed proof. Let \(U\) be an orthogonal eigenbasis of \(L_p\), and set \(z=U^\top e\). On \(\one^\perp\), mode \(k\) satisfies
+\begin{equation}
+M\ddot z_k(t)+D\dot z_k(t)+\lambda_k z_k(t)
++\kappa\lambda_kz_k(t-\tau)=0.
+\label{eq:modal}
+\end{equation}
+The characteristic equation is
+\begin{equation}
+p_k(s,\tau):=Ms^2+Ds+\lambda_k+\kappa\lambda_ke^{-s\tau}=0.
+\label{eq:characteristic}
+\end{equation}
+At \(s=\mathrm i\omega\), magnitude balance gives \(F_k(\omega^2)=0\). Thus the possible crossing frequencies are computed algebraically. Phase balance then gives \eqref{eq:thetaomega} and all critical delays
+\begin{equation}
+\tau_{k,\ell}(\omega)=\frac{\vartheta_k(\omega)+2\pi\ell}{\omega},
+\qquad \ell=0,1,2,\ldots.
+\label{eq:allcritical}
+\end{equation}
+The smallest value across modes and admissible roots is the first loss of stability.
+
+For \(0<\kappa<1\), the constant term of \(F_k\) is positive. A crossing exists precisely when the convex quadratic \(F_k(y)\) becomes nonpositive on \(y>0\). If \(D^2\ge2M\lambda_k\), its vertex is nonpositive in \(y\) and no positive root exists. If \(D^2<2M\lambda_k\), evaluating the minimum yields
+\begin{equation}
+\min_{y>0}F_k(y)
+=\lambda_k^2(1-\kappa^2)
+-\frac{(2M\lambda_k-D^2)^2}{4M^2}.
+\label{eq:Fmin}
+\end{equation}
+The strict positivity of \eqref{eq:Fmin} gives \eqref{eq:DIeach}. The most restrictive mode is the largest Laplacian eigenvalue, showing that densely coupled or highly heterogeneous stiff network regions may be the first to suffer from the inertia--delay trade-off.
+
+The result has two operational implications. First, synthetic inertia should not be tuned independently of communication latency. Second, strengthening a delayed coordination channel does not monotonically improve stability. The useful gain increase must be compared with the instantaneous electrical restoring stiffness and the available damping.
+
+\subsection{Dimensionless design map and auditable example}
+
+To display the transition without introducing a particular grid base, consider a benchmark with one nontrivial Laplacian mode, as occurs for a two-node network or a network whose nonzero spectrum is repeated. Write its nonzero eigenvalue as \(\lambda\), and define
+\begin{equation}
+ \mu:=\frac{M\lambda}{D^2},\qquad
+ h_{\mathrm{cr}}:=\frac{\tau_{\mathrm{cr}}\lambda}{D}.
+ \label{eq:normalisation}
+\end{equation}
+For a selected delayed-to-instantaneous coupling ratio \(\kappa\), this single-mode boundary depends only on \(\mu\). Figure~\ref{fig:designmap} evaluates the closed-form equations for \(\kappa=0.8\). Corollary~\ref{cor:DI} gives \(\mu_{\mathrm{crit}}=1.25\): every \(\mu<1.25\) is delay-independent, whereas crossing the boundary produces a finite margin. The discontinuous change from ``no finite crossing'' to a finite value is the practical signature of the inertia--delay paradox. For a general multimode network, the global margin remains the minimum in \eqref{eq:taucrit}; Figure~\ref{fig:designmap} must not be interpreted as proving that \(\lambda_n\) always minimises the finite crossing delay.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.96\linewidth]{figures/inertia_delay_design_map.pdf}
+ \caption{Theorem-generated single-mode inertia--delay design map for \(\kappa=0.8\). The shaded region has no finite imaginary-axis crossing. The curve in the finite-margin region is evaluated directly from \eqref{eq:Fk} and \eqref{eq:taucrit}; it is not fitted to simulation data.}
+ \label{fig:designmap}
+\end{figure}
+
+The marked point provides an exact arithmetic check. With \(D=\lambda=1\), \(M=2\), and \(\kappa=0.8\),
+\begin{equation}
+ F(y)=4y^2-3y+0.36,
+ \qquad \mathcal Y=\{0.15,0.60\}.
+\end{equation}
+The destabilising root is \(y=0.60\), for which \(F'(y)=1.8>0\), \(\omega=\sqrt{0.60}\), and
+\begin{equation}
+ \tau_{\mathrm{cr}}
+ =\frac{\atanT(\sqrt{0.60},0.20)}{\sqrt{0.60}}
+ =1.702\quad\text{(normalised time)}.
+\end{equation}
+As an independent numerical sign check, the corresponding quasipolynomial root was continued on both sides of the analytical boundary. Table~\ref{tab:rootcheck} shows that its real part changes from negative to positive at the predicted delay, while the characteristic residual remains at machine precision.
+
+\begin{table}[htbp]
+\centering
+\caption{Continuation of the critical characteristic root for the marked point in Figure~\ref{fig:designmap}.}
+\label{tab:rootcheck}
+\begin{tabular}{@{}ccrrc@{}}
+\toprule
+\(\tau/\tau_{\mathrm{cr}}\) & \(\tau\) & \(\real(s)\) & \(\imag(s)\) & \(|p(s,\tau)|\)\\
+\midrule
+0.95 & 1.616596505 & \(-0.004901812\) & 0.785536932 & \(1.39\times10^{-16}\)\\
+1.00 & 1.701680531 & \(0\) & 0.774596669 & \(<10^{-15}\)\\
+1.05 & 1.786764558 & 0.004331881 & 0.763803308 & \(8.33\times10^{-17}\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Thus the plotted transition can be reproduced without delay gridding or curve fitting. The reproducibility package includes the root-continuation and direct DDE scripts used for Table~\ref{tab:rootcheck} and Figure~\ref{fig:modalvalidation}.
+
+\section{Distributed stabilisation under asynchronous communication}
+\label{sec:async}
+
+\subsection{Why the receiver-side architecture is different}
+
+For the proposed law \eqref{eq:newcontroller}, the linearised local dynamics have transfer function
+\begin{equation}
+G_i(s)=\frac{1}{M_is^2+\bar D_is+q_i}.
+\label{eq:Gi}
+\end{equation}
+When \eqref{eq:overdamp} holds, the poles \(-\alpha_i\) and \(-\beta_i\) are real and negative. Here \(\alpha_i\) is the quantity inside the minimum in \eqref{eq:slowpole}, and \(\beta_i=(\bar D_i+\sqrt{\bar D_i^2-4M_iq_i})/(2M_i)\).
+For distinct poles, the impulse response is
+\begin{equation}
+h_i(t)=\frac{e^{-\alpha_it}-e^{-\beta_it}}{M_i(\beta_i-\alpha_i)}\ge0,
+\label{eq:impulse}
+\end{equation}
+and the repeated-pole limit is also nonnegative. Its \(L_1\) norm equals the DC gain:
+\begin{equation}
+\int_0^\infty h_i(t)\,dt=G_i(0)=\frac1{q_i}.
+\label{eq:DCgain}
+\end{equation}
+Hence the local oscillatory channel has been converted into an externally positive, monotone input--output channel. Pure delay does not change the \(L_\infty\) magnitude of an input. Stability can therefore be decided by a static gain matrix rather than a delay-dependent functional.
+
+Condition \eqref{eq:weightedSG} is equivalent to
+\begin{equation}
+\rho\!\left(Q^{-1}(C+A)\right)<1.
+\label{eq:spectralSG}
+\end{equation}
+The inequality is automatically satisfied under rooted anchoring because
+\begin{equation}
+Q\one=(C+A)\one+g.
+\label{eq:rowsum}
+\end{equation}
+If all \(g_i=0\), equality holds and the rotational invariance remains. One then obtains convergence of relative angles rather than convergence to a unique anchored angle vector. The present paper uses at least one anchor because it allows nominal phase/frequency restoration to be stated without quotient-space notation.
+
+\subsection{Distributed tuning algorithm}
+
+The certificate can be implemented through the following steps.
+
+For each GFM unit \(i\), the tuning procedure is:
+\begin{enumerate}[leftmargin=*]
+\item obtain \(M_i,D_i\), neighbouring line bounds \(B_{ij}\), and communication weights \(a_{ij}\);
+\item select the anchoring gain \(g_i\), with at least one anchored source component;
+\item compute \(\widehat q_i\) from \eqref{eq:krobust};
+\item choose \(k_i^\omega>\left[2\sqrt{M_i\widehat q_i}-D_i\right]_+\);
+\item verify the reserve inequality \eqref{eq:feasibleinterval}; if its interval is empty, reduce \(M_i\), \(a_{ij}\), or \(g_i\), or increase the available reserve/damping;
+\item validate the reduced-order certificate on a switching EMT model whose fidelity matches the intended claim, and use calibrated full-network EMT or hardware tests before operational deployment.
+\end{enumerate}
+
+Provided that the source-component anchoring condition is maintained after a topology change, the computation is plug-and-play in the sense that adding a communication or electrical neighbour changes only the local sums of incident nodes. No global Laplacian eigenvalue is required for the robust certificate. The exact benchmark, in contrast, deliberately uses \(\lambda_n\) to identify the global modal mechanism.
+
+\section{Converter reserve and performance trade-offs}
+\label{sec:power}
+
+The lower bound on \(k_i^\omega\) is a stability requirement, but an inverter cannot provide unlimited damping power. Equation \eqref{eq:feasibleinterval} exposes three trade-offs.
+
+First, larger virtual inertia increases the minimum damping required by the positive-channel design as \(\sqrt{M_i}\). Second, increasing communication gain raises \(\widehat q_i\) and therefore the damping requirement, even though it may improve delay-free coordination. Third, stronger anchoring removes the marginal rotational mode but consumes both damping margin and transient power headroom.
+
+The proposed inequalities are intentionally sufficient. If the feasible interval is empty, the physical system may still be stable for the actual delay distribution, particularly when it is underdamped. What fails is the stronger certificate that covers every bounded asynchronous delay trajectory by external positivity and small gain. This distinction is essential when interpreting the design rule.
+
+For storage-backed GFM resources, \(R_i^P\) may be linked to state of charge, DC-link constraints, and converter current. In a full implementation, \eqref{eq:powerbound} should be supplemented by an apparent-power constraint
+\begin{equation}
+\sqrt{(P_i^{\rm ac})^2+(Q_i^{\rm ac})^2}\le S_i^{\max}
+\label{eq:apparent}
+\end{equation}
+and by a current-limiting model. These nonlinear saturations are not part of the analytical theorem; they are mandatory in the EMT validation.
+
+\section{Detailed proofs}
+\label{sec:proofs}
+
+\subsection{Proof of Theorem~\ref{thm:exact}}
+
+\begin{proof}
+Because \(L_p\) is real symmetric, an orthogonal transformation diagonalises \eqref{eq:benchmark}. On \(\one^\perp\), it produces \eqref{eq:modal} for \(k=2,\ldots,n\). At \(\tau=0\), the characteristic polynomial is
+\[
+Ms^2+Ds+(1+\kappa)\lambda_k,
+\]
+whose coefficients are positive. Hence every nontrivial mode is exponentially stable at zero delay.
+
+Any loss of exponential stability from the component containing \(\tau=0\) must occur when a characteristic root reaches the imaginary axis. The value \(s=0\) is not a root because \((1+\kappa)\lambda_k>0\). Let \(s=\mathrm i\omega\), \(\omega>0\), in \eqref{eq:characteristic}. Separating real and imaginary parts gives
+\begin{align}
+\lambda_k-M\omega^2+\kappa\lambda_k\cos(\omega\tau)&=0,
+\label{eq:realpart}\\
+D\omega-\kappa\lambda_k\sin(\omega\tau)&=0.
+\label{eq:imagpart}
+\end{align}
+Squaring and adding yields
+\[
+(M\omega^2-\lambda_k)^2+D^2\omega^2=\kappa^2\lambda_k^2,
+\]
+which is precisely \(F_k(\omega^2)=0\). Thus every imaginary root corresponds to a positive root of \(F_k\), and no other crossing frequency is possible.
+
+Conversely, if \(y=\omega^2>0\) is a root of \(F_k\), the pair
+\[
+\cos(\omega\tau)=\frac{M\omega^2-\lambda_k}{\kappa\lambda_k},
+\qquad
+\sin(\omega\tau)=\frac{D\omega}{\kappa\lambda_k}
+\]
+lies on the unit circle. Hence \(\vartheta_k(\omega)\) in \eqref{eq:thetaomega} produces all delays \eqref{eq:allcritical}. Therefore \(\tau_{\mathrm{cr}}\) is exactly the smallest delay at which any nontrivial characteristic equation has an imaginary root.
+
+Retarded characteristic roots depend continuously on the delay on bounded right half-planes, and only finitely many roots lie to the right of any vertical line \cite{HaleVL,MichielsNiculescu,GuKharitonovChen}. Since the system is stable at zero and no root reaches the imaginary axis on \([0,\tau_{\mathrm{cr}})\), it remains exponentially stable throughout that interval. At \(\tau_{\mathrm{cr}}\), an imaginary pair exists by construction.
+
+It remains to determine the crossing direction. Differentiate \(p_k(s,\tau)=0\) implicitly:
+\[
+\frac{ds}{d\tau}
+=\frac{\kappa\lambda_ks e^{-s\tau}}
+{2Ms+D-\kappa\lambda_k\tau e^{-s\tau}}.
+\]
+Equivalently,
+\[
+\left(\frac{ds}{d\tau}\right)^{-1}
+=\frac{2Ms+D}{\kappa\lambda_kse^{-s\tau}}-\frac{\tau}{s}.
+\]
+At \(s=\mathrm i\omega\), the last term has zero real part. Using
+\(\kappa\lambda_ke^{-\mathrm i\omega\tau}=M\omega^2-\lambda_k-\mathrm iD\omega\), direct simplification gives
+\[
+\operatorname{sign}\real\left(\frac{ds}{d\tau}\right)
+=\operatorname{sign}\!\left(2M^2\omega^2+D^2-2M\lambda_k\right)
+=\operatorname{sign}F_k'(\omega^2).
+\]
+Thus a simple root with \(F_k'(y)>0\) crosses from left to right. At the smallest critical delay, a root cannot have crossed from the right half-plane into the left while the system was stable immediately before; hence the first simple crossing is destabilising. If no \(F_k\) has a positive root, no imaginary-axis crossing exists for any delay, so stability persists for all \(\tau\ge0\).
+\end{proof}
+
+\subsection{Proof of Corollary~\ref{cor:DI}}
+
+\begin{proof}
+For \(0<\kappa\le1\), \(F_k(0)=\lambda_k^2(1-\kappa^2)\ge0\) and \(F_k(y)\to\infty\) as \(y\to\infty\). If \(D^2\ge2M\lambda_k\), then \(F_k'(y)>0\) for \(y>0\), so no positive root exists (at \(\kappa=1\), \(y=0\) is not an admissible nonzero-frequency crossing and \(F_k(y)>0\) for \(y>0\)).
+
+If \(D^2<2M\lambda_k\), the minimum over \(y>0\) occurs at
+\[
+y_k^*=\frac{2M\lambda_k-D^2}{2M^2}
+\]
+and is given by \eqref{eq:Fmin}. Absence of a positive root is equivalent to \(F_k(y_k^*)>0\), which rearranges to the second inequality in \eqref{eq:DIeach}. The limiting equality produces a double positive root and is excluded from strict delay-independent exponential stability because it gives a tangential imaginary-root condition at some delay.
+
+For the underdamped branch define
+\[
+\phi(\lambda)=\frac{D}{2M\lambda}\sqrt{4M\lambda-D^2}.
+\]
+On \(\lambda>D^2/(2M)\), differentiation shows \(\phi'(\lambda)<0\). Therefore the largest eigenvalue is the most restrictive mode. Solving \(\kappa=\phi(\lambda_n)\) for \(M\), and selecting the branch consistent with \(D^2<2M\lambda_n\), gives \eqref{eq:Mcrit}. Theorem~\ref{thm:exact} completes the proof.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:async}}
+
+\begin{proof}
+Under \eqref{eq:overdamp}, each transfer function \eqref{eq:Gi} is stable and has the nonnegative impulse response \eqref{eq:impulse}; the repeated-pole case follows by a limit. Let \(h_i\) denote that impulse response and define the weighted sup norm
+\[
+\|x\|_{v,\infty,[0,t]}:=\max_i\sup_{0\le s\le t}\frac{|x_i(s)|}{v_i}.
+\]
+The contribution of the initial state of each stable local second-order system decays exponentially. Denote this contribution by \(r_i(t)\), so that
+\begin{align*}
+e_i(t)=r_i(t)+\int_0^th_i(t-s)\Bigl[
+\sum_jc_{ij}e_j(s)+\sum_ja_{ij}e_j(s-\tau_{ij}(s))
+\Bigr]ds.
+\end{align*}
+The history on \([-H,0]\) is included when a delayed argument is negative.
+
+Because \(h_i\ge0\) and \(\int_0^\infty h_i=1/q_i\), the induced weighted \(L_\infty\) gain from the network input to \(e_i\) is no larger than \(1/q_i\). Pure time shift has unit sup-norm gain, independently of the value or rate of the delay. This is the input--output mechanism behind delay-robust stability of positive systems \cite{LiuYuWang10,Briat18,FarinaRinaldi}. Hence the gain matrix of the feedback interconnection is bounded entrywise by
+\[
+K:=Q^{-1}(C+A)\ge0.
+\]
+Condition \eqref{eq:weightedSG} says \(Kv<v\), which is equivalent to \(\rho(K)<1\) for a nonnegative matrix. The weighted positive small-gain theorem therefore yields boundedness and asymptotic convergence uniformly over the delay family.
+
+It remains to upgrade asymptotic convergence to a uniform exponential estimate. Fix \(H<\infty\) and choose \(0<\eta<\min_i\alpha_i\). For the exponentially weighted signal \(\widetilde e_i(t)=e^{\eta t}e_i(t)\), the local convolution gain is
+\begin{equation}
+ \gamma_i(\eta)
+ :=\int_0^\infty e^{\eta s}h_i(s)\,ds
+ =G_i(-\eta)
+ =\frac{1}{M_i\eta^2-\bar D_i\eta+q_i}.
+ \label{eq:weightedlocalgain}
+\end{equation}
+The denominator is positive for \(\eta<\alpha_i\). Moreover,
+\[
+ e^{\eta t}|e_j(t-\tau_{ij}(t))|
+ =e^{\eta\tau_{ij}(t)}|\widetilde e_j(t-\tau_{ij}(t))|
+ \le e^{\eta H}\|\widetilde e_j\|_{\infty,[-H,t]}.
+\]
+Consequently, the weighted feedback gain is bounded by
+\begin{equation}
+ K_\eta(H):=\diag\bigl(\gamma_1(\eta),\ldots,\gamma_n(\eta)\bigr)
+ \bigl(C+e^{\eta H}A\bigr).
+ \label{eq:weightedgainmatrix}
+\end{equation}
+At \(\eta=0\), \(K_0(H)=Q^{-1}(C+A)=K\). Because \(Kv<v\) is strict and \(K_\eta(H)\) depends continuously on \(\eta\), there exists \(\eta_H>0\) such that \(K_{\eta_H}(H)v<v\). Applying the weighted sup-norm small-gain estimate, including the exponentially decaying local initial responses and the prescribed history on \([-H,0]\), gives
+\[
+\|e(t)\|\le C_He^{-\eta_Ht}\|e_0\|_{C([-H,0])}
+\]
+for constants \(C_H\ge1\), \(\eta_H>0\). The constants may depend on \(H\), but the algebraic design does not.
+
+To recover the full second-order state, differentiate the local convolution representation. The kernels \(\dot h_i\) have finite exponentially weighted \(L_1\) norms for every \(\eta<\alpha_i\), and the local homogeneous velocity responses decay at the same pole rates. The established bound for the network input therefore gives an analogous exponential estimate for \(\dot e\), after decreasing \(\eta_H\) if necessary. Hence the complete angle--frequency state is uniformly exponentially stable over the prescribed delay family.
+
+It remains to justify the graph condition. Equation \eqref{eq:rowsum} implies that \(Q-(C+A)\) is a weakly diagonally dominant \(Z\)-matrix. If \(C+A\) is irreducible and at least one \(g_i>0\), it is an irreducibly diagonally dominant nonsingular \(M\)-matrix \cite{BermanPlemmons}. Hence \(\rho(Q^{-1}(C+A))<1\), and a vector \(v\gg0\) satisfying \eqref{eq:weightedSG} exists. The same argument applies blockwise when every source strongly connected component is anchored.
+\end{proof}
+
+\subsection{Proof of Corollary~\ref{cor:rate}}
+
+\begin{proof}
+For the weight \(v\), the \(i\)th component ratio of \(K_\eta(H)v\) in \eqref{eq:weightedgainmatrix} is exactly the expression maximised in \eqref{eq:Phi}. Hence \(\Phi(\eta,H;v)<1\) implies \(K_\eta(H)v<v\), and the exponentially weighted small-gain estimate in the proof of Theorem~\ref{thm:async} certifies rate \(\eta\).
+
+At zero,
+\[
+ \Phi(0,H;v)=\max_i\frac{[(C+A)v]_i}{q_iv_i}<1,
+\]
+so continuity gives a nonzero feasible interval for every finite \(H\). For \(0\le\eta<\alpha_i\le\bar D_i/(2M_i)\), the denominator \(M_i\eta^2-\bar D_i\eta+q_i\) decreases with \(\eta\), while \(e^{\eta H}\) increases. Thus \(\Phi\) is nondecreasing in \(\eta\), which makes the feasible set an interval and permits bisection. It is also nondecreasing in \(H\); consequently, the feasible interval and its supremum cannot increase with the admissible information-age bound.
+
+For fixed \(\eta\), the \(i\)th strict gain inequality is
+\[
+ (Cv)_i+e^{\eta H}(Av)_i<v_id_i(\eta).
+\]
+When \((Av)_i=0\), it is independent of \(H\) and follows from \(\Phi(\eta,0;v)<1\). Otherwise, solving it for \(H\) gives the \(i\)th term in \eqref{eq:Hcert}; their minimum proves the final claim.
+\end{proof}
+
+\begin{remark}[Role of the overdamping inequality]
+Condition \eqref{eq:overdamp} is sufficient for external positivity, not necessary for stability of the delayed GFM network. It deliberately excludes an underdamped local impulse response because sign changes invalidate the static positive-gain calculation. Less conservative finite-delay certificates can be obtained by frequency-domain or Lyapunov methods, but they no longer provide the same delay-bound-independent local rule.
+\end{remark}
+
+\subsection{Proof of Corollary~\ref{cor:local}}
+
+\begin{proof}
+Strong connectivity of the physical--communication union graph makes \(C+A\) irreducible. The assumed anchor therefore implies \eqref{eq:weightedSG} by Theorem~\ref{thm:async}. Inequality \eqref{eq:kmin} is exactly
+\[
+ D_i+k_i^\omega\ge2\sqrt{M_iq_i},
+\]
+and hence gives \eqref{eq:overdamp}. Under \eqref{eq:security}, \(0<c_{ij}=B_{ij}\cos(\delta_i^*-\delta_j^*)\le B_{ij}\), so \(q_i\le\widehat q_i\). Therefore \eqref{eq:krobust} implies \eqref{eq:kmin}. The conclusion follows from Theorem~\ref{thm:async}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:nonlinear}}
+
+\begin{proof}
+Write the system in first-order form with state \(x=\col(e,\dot e)\), and let \(x_t\in C([-H,0],\R^{2n})\) denote its history segment. By \eqref{eq:security}, the sine power-flow map is twice continuously differentiable in a neighbourhood of \(\delta^*\). After subtracting its derivative \(L_p^*e\), the remaining nonlinear term \(N(e)\) satisfies, for some \(L_N,r_N>0\),
+\begin{equation}
+ \|N(e)\|\le L_N\|e\|^2,\qquad \|e\|\le r_N.
+ \label{eq:quadraticremainder}
+\end{equation}
+For the fixed finite \(H\), Theorem~\ref{thm:async} and the weighted-gain construction \eqref{eq:weightedlocalgain}--\eqref{eq:weightedgainmatrix} provide constants \(K_H\ge1\) and \(\eta_H>0\), uniform over the admissible delay family, for the linear evolution operator. Variation of constants therefore gives, as long as \(\|x_s\|_C\le r_N\),
+\begin{equation}
+ \|x_t\|_C
+ \le K_He^{-\eta_Ht}\|x_0\|_C
+ +K_HL_N\int_0^t e^{-\eta_H(t-s)}\|x_s\|_C^2\,ds.
+ \label{eq:nonlinearbootstrap}
+\end{equation}
+A standard bootstrap applied to \eqref{eq:nonlinearbootstrap} shows that, if
+\[
+ \|x_0\|_C<\min\left\{\frac{r_N}{2K_H},
+ \frac{\eta_H}{4K_H^2L_N}\right\},
+\]
+then \(\|x_t\|_C\le2K_He^{-\eta_Ht}\|x_0\|_C\) for all \(t\ge0\). Thus the local exponential estimate is uniform over all delays in \eqref{eq:delaybound}. Shrinking the initial-history neighbourhood once more ensures
+\[
+|e_i(t)-e_j(t)|<\frac{\pi}{2}-\gamma^*
+\]
+on every physical edge for all \(t\ge0\). Therefore the trajectory remains in the security region, and convergence of \(e\) and \(\dot e\) follows.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:codesign}}
+
+\begin{proof}
+Apply the triangle inequality to \eqref{eq:newcontroller} in the tube \eqref{eq:tube}; this gives \eqref{eq:powerbound}. Since \(k_i^\omega\ge0\), the robust positivity condition \((D_i+k_i^\omega)^2\ge4M_i\widehat q_i\) is equivalent to the lower bound in \eqref{eq:feasibleinterval}. Because \(\bar\omega_i>0\), the sufficient reserve inequality \eqref{eq:powerbound}\(\le R_i^P\) is equivalent to its upper bound. Hence any gain in the nonempty interval satisfies both requirements. Rearranging only the positivity condition for \(M_i\) gives \eqref{eq:Mceiling}; this rearrangement does not remove the separate reserve requirement.
+\end{proof}
+
+\section{Reproducible numerical validation}
+\label{sec:validation}
+
+All reported inputs, packet time stamps, effective link ages, node trajectories, metrics, and plotting scripts are contained in the accompanying reproducibility package. The pseudo-random packet jitter uses fixed seeds; no Monte Carlo claim is made. The validation tests four distinct questions: whether the analytical crossing has the correct sign, whether the certificate scales under packet-level asynchrony, how it compares with a recognised distributed secondary controller under a locked tuning protocol, and whether explicit switching dynamics immediately invalidate the reduced-order design.
+
+\subsection{Root and delayed-trajectory verification of the sharp boundary}
+
+Table~\ref{tab:rootcheck} verifies the analytical delay by an independent quasipolynomial root solve. A direct scalar DDE integration provides a second sign check that does not reuse the characteristic-root solver. The constant history is \(z(t)=0.02\) for \(t\le0\), \(\dot z(0)=0\), the step is 5~ms, and the horizon is 250~s. Figure~\ref{fig:modalvalidation} shows decay at \(0.95\tau_{\rm cr}\), neutral leading-order oscillation at the crossing, and growth at \(1.05\tau_{\rm cr}\). The time trajectories are corroborative only; the exact margin is computed from \eqref{eq:Fk}--\eqref{eq:taucrit}, not estimated from a finite simulation horizon.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.98\linewidth]{figures/modal_boundary_validation.pdf}
+ \caption{Independent numerical checks of the exact modal boundary. Left: real part of the continued critical root. Right: direct DDE trajectories on the stable side, at the analytical crossing, and on the unstable side.}
+ \label{fig:modalvalidation}
+\end{figure}
+
+\subsection{Packet-level case39 and case118 experiments}
+
+The physical topologies, branch reactances, and reported operating voltage angles are read from the official MATPOWER case39 and case118 files at a pinned commit \cite{Zimmerman11}. Resistances, shunts, and off-nominal taps are omitted to form the lossless outer-loop network. Eliminating non-generator buses by Kron reduction gives 10 and 54 GFM nodes, respectively; each reduced Laplacian is normalised by its largest diagonal entry. The MATPOWER angles are retained when evaluating the operating-point weights \(c_{ij}\). These are topology-based nonlinear phasor experiments, not calibrated AC power-flow or EMT representations. Consequently, the reported per-unit amplitudes and time scales quantify the stated normalised scenarios and should not be read as predictions for either physical test system without parameter identification.
+
+For both cases, \(M_i\) is evenly distributed over \([0.75,1.25]\), \(D_i=0.08\), the communication graph is a directed ring with \(a_{ij}=0.75\), and every fifth GFM node is anchored with \(g_i=0.80\). The two proposed designs use \eqref{eq:kmin} and \eqref{eq:krobust}, respectively, with an additive damping margin of 0.05. A net 0.04~p.u. load increase is applied at \(t=1\)~s. The initial conditions satisfy \(\max_i|e_i(0)|=0.13\)~rad and \(\max_i|\omega_i(0)|=0.015\)~rad~s\(^{-1}\).
+
+Packets are sampled every 20~ms. Each link has a smooth latency in \([0.27,0.44]\)~s and independent bounded jitter in \([0,0.08]\)~s. Two link-staggered congestion windows add 0.30--0.42~s; every fourth packet in a congestion window is dropped. Receivers reject older out-of-order time stamps and hold the latest accepted value. Thus the simulated delay is the realised information age, rather than a prescribed differentiable function. The continuous-time suprema of realised information age are 0.917~s in case39 and 0.930~s in case118; the 20-ms exported traces attain 0.90 and 0.92~s. In total, 176 of 12,500 and 946 of 108,000 packets are dropped. The complete link-wise time-stamp and age files are archived.
+
+Fourth-order Runge--Kutta integration with delayed-state interpolation uses steps of 2~ms for case39 and 4~ms for case118. Settling time is the first instant after the disturbance from which \(\max_i|\omega_i|\le10^{-3}\)~rad~s\(^{-1}\) remains true. Control effort is \(\int_0^T\sum_i(u_i-u_i^*)^2dt\).
+
+Corollary~\ref{cor:rate} is evaluated with the auditable weight
+\[
+ v=\bigl[Q-(C+A)\bigr]^{-1}\one,
+\]
+for which \(Qv-(C+A)v=\one\). Figure~\ref{fig:decayrate} shows the resulting worst-case communication-age--recovery-rate trade-off. At \(H=0.90\)~s, the fixed-weight boundaries are 0.0327~s\(^{-1}\) for case39 and 0.0294~s\(^{-1}\) for case118; every strictly smaller rate is guaranteed for all measurable delay trajectories in the stated interval. These conservative analytical rates are not fitted to the packet simulations or identified from their settling times.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.82\linewidth]{figures/certified_decay_rate.pdf}
+ \caption{Certified recovery-rate boundary versus admissible information age. The curves are generated by the scalar inequality \eqref{eq:Phi} using operating-point electrical weights and the robust damping design.}
+ \label{fig:decayrate}
+\end{figure}
+
+The established comparator is distributed-averaging PI (DAPI), a standard distributed secondary-frequency architecture \cite{SimpsonPorcoDAPI}. It is selected because it uses nearest-neighbour communication, restores frequency without a central coordinator, and can be exposed to exactly the same held packets without introducing model-specific delay prediction or channel transformation. On the directed ring it is implemented as
+\begin{equation}
+ u_i^{\rm DAPI}=-k_{i,{\rm rob}}^\omega\omega_i-p_i,\qquad
+ \dot p_i=k_I\omega_i+k_C\big[p_j(t-\tau_{ij}(t))-p_i(t)\big].
+ \label{eq:dapi}
+\end{equation}
+The local proportional damping is exactly the robust damping assigned to the proposed controller; hence the comparison isolates the delayed secondary architecture rather than granting the proposed design additional local actuation. A fixed \(5\times5\) candidate grid, \(k_I,k_C\in\{0.1,0.2,0.4,0.8,1.2\}\), was evaluated only on synchronous, zero-delay case39. The phase-secure pair with the shortest \(10^{-3}\) settling time was selected, with effort used only to break ties. This gives \((k_I,k_C)=(0.4,1.2)\). The pair was then frozen before replaying either asynchronous trace and was transferred unchanged to case118. The complete 25-candidate calibration table is archived. All methods share the physical model, disturbance, initial condition, packet arrivals, zero-order hold, and metrics; no asynchronous test result is used for baseline tuning.
+
+\begin{table}[htbp]
+\centering
+\caption{Packet-level nonlinear network results. Tail error is evaluated over the final 5~s; NR means that the settling threshold is not reached within the 40-s horizon.}
+\label{tab:networkmetrics}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Case & Design & \(\max|\omega|\) & Settling (s) & \(\max_{i,j}|e_i-e_j|\) & Peak \(|u-u^*|\) & Effort & Tail \(\max|\omega|\)\\
+\midrule
+case39 & DAPI & 0.03955 & 13.710 & 0.25311 & 0.09617 & 0.10398 & \(4.083\times10^{-4}\)\\
+case39 & Operating-point & 0.07019 & 15.226 & 0.25311 & 0.15450 & 0.08518 & \(5.102\times10^{-4}\)\\
+case39 & Robust & 0.07014 & 15.238 & 0.25311 & 0.15455 & 0.08522 & \(5.108\times10^{-4}\)\\
+case118 & DAPI & 0.03890 & NR & 0.25181 & 0.10557 & 0.11608 & \(2.470\times10^{-3}\)\\
+case118 & Operating-point & 0.06432 & 25.664 & 0.25181 & 0.20907 & 0.14218 & \(4.821\times10^{-4}\)\\
+case118 & Robust & 0.06430 & 25.660 & 0.25181 & 0.20907 & 0.14216 & \(4.822\times10^{-4}\)\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.98\linewidth]{figures/case39_packet_validation.pdf}
+ \caption{Packet-level case39 experiment. Left: realised information age. Centre: maximum frequency error for primary-only control, the zero-certified-damping ablation, matched-damping DAPI, and the two proposed tunings. Right: all node frequencies under the robust design.}
+ \label{fig:case39packet}
+\end{figure}
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.98\linewidth]{figures/case118_packet_validation.pdf}
+ \caption{Packet-level case118 experiment, with the same panel definitions and controller parameters as Figure~\ref{fig:case39packet}.}
+ \label{fig:case118packet}
+\end{figure}
+
+Both certified designs and DAPI preserve phase security. The comparison is deliberately non-dominating. On case39, DAPI has a smaller frequency peak and settles 1.528~s earlier than the robust design, whereas the robust design uses 18.0\% less control energy. On the out-of-calibration case118 transfer, DAPI again has the smaller peak and 18.3\% lower effort, but does not reach the \(10^{-3}\) criterion within 40~s; its final-5-s frequency error is \(2.470\times10^{-3}\), 5.12 times that of the robust design. The latter settles at 25.660~s. Thus DAPI is attractive on the calibration-scale network, while the proposed static-gain architecture gives faster asymptotic restoration after scale transfer; no claim of universal performance dominance is made. After adding the MATPOWER operating angles, the maximum total phase separations under the robust design are 0.4145 and 0.6198~rad, both below \(\pi/2\). Primary-only control does not restore frequency, and the zero-certified-damping ablation loses phase security. Halving the integration steps changes the final robust-design angle vectors by only \(4.08\times10^{-7}\)~rad in case39 and \(2.15\times10^{-7}\)~rad in case118; the corresponding frequency-vector changes are \(4.35\times10^{-8}\) and \(2.17\times10^{-8}\)~rad~s\(^{-1}\).
+
+\subsection{Switching-averaged power-actuator stress test}
+
+The reduced theorem does not model measurement filtering, finite converter power bandwidth, saturation, or DC-side energy. To probe---not remove---this gap, a ten-node case39 surrogate augments every GFM node with a 15-ms frequency-measurement filter, a 25-ms first-order active-power actuator, a hard \(\pm0.05\)~p.u. power limit, and a stable DC-energy proxy with a 0.25-s time constant. A 0.09~p.u. total load increase is applied to two nodes while the same packet mechanism is replayed for 30~s. The robust gains are not retuned for the added states.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.98\linewidth]{figures/averaged_converter_validation.pdf}
+ \caption{Switching-averaged actuator stress test. Left: GFM frequencies. Centre: delivered supplementary active power and the saturation limits. Right: DC-energy voltage proxy. This figure is software evidence, not EMT or CIL data.}
+ \label{fig:averaged}
+\end{figure}
+
+The maximum frequency error is \(2.863\times10^{-2}\)~rad~s\(^{-1}\), the maximum angle-error spread is 0.0752~rad, and the maximum total phase separation is 0.3996~rad. The terminal maximum frequency error is \(1.07\times10^{-3}\)~rad~s\(^{-1}\). Saturation is active for 0.178\% of node-time samples. The DC-voltage proxy remains in \([0.99957,1.00019]\)~p.u. These trajectories show that the design is not immediately destroyed by the selected filter, actuator lag, and mild saturation; they do not establish robustness to arbitrary inner-loop or current-limiter dynamics.
+
+\subsection{Explicit-switching EMT stress test}
+
+An independent component-level EMT model replaces the averaged power actuator by an explicit three-phase, two-level bridge. Carrier comparison generates all six switch commands at 10~kHz. The bridge feeds a 400-V, 50-Hz Thevenin grid through an LCL filter. In stationary \(\alpha\beta\) coordinates its continuous states satisfy
+\begin{align}
+ L_1\dot i_1&=v_{\rm sw}-v_n-R_1i_1, &
+ C_f\dot v_c&=i_1-i_2,\nonumber\\
+ L_2\dot i_2&=v_n-v_g-R_2i_2, &
+ v_n&=v_c+R_d(i_1-i_2),
+ \label{eq:emtfilter}
+\end{align}
+with \(L_1=1.8\)~mH, \(L_2=0.9\)~mH, \(C_f=20\)~\(\mu\)F, \(R_1=0.06~\Omega\), \(R_2=0.04~\Omega\), and series damping \(R_d=1.2~\Omega\). The 800-V DC link has \(C_{dc}=18\)~mF and a droop-regulated source. A phase-forming sinusoidal modulator receives the proposed outer-loop angle; voltage-reference scaling enforces a 0.96 modulation ceiling, and virtual impedance is activated above 1.2-p.u. peak current. Measured active power is filtered with a 1.5-ms time constant before entering the virtual-inertia equation. This model therefore resolves switch states, ripple, filter resonance, DC energy, modulation saturation, and protection activation; it is not an averaged-source model.
+
+The 100-kVA converter is subjected to a 0.055-p.u. net-generation deficit at 0.50~s, the case39 packet-arrival mechanism on one ring link, and a 100-ms balanced 50\% voltage sag from 1.05 to 1.15~s. Because this is a single-converter component test, the received signal is a deterministic damped neighbour-angle waveform sampled and held by that packet stream; it is not presented as a full-network EMT replay. The piecewise-smooth electrical states are advanced by forward Euler with a 2~\(\mu\)s step, giving 50 integration points per switching period and ten archived waveform samples per period. Figure~\ref{fig:emt} displays the outer state, protection variables, and resolved PWM waveform.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.98\linewidth]{figures/switching_emt_validation.pdf}
+ \caption{Component-level explicit-switching EMT test. Left: outer-loop frequency error; the dashed line marks the power step and the shaded band the voltage sag. Centre: peak-current magnitude and DC-link voltage; the dashed line is the current-limiter activation threshold. Right: resolved phase-a bridge voltage and current over two post-event cycles.}
+ \label{fig:emt}
+\end{figure}
+
+The maximum frequency error is 0.01796~rad~s\(^{-1}\), and the final-0.2-s maximum is 0.007229~rad~s\(^{-1}\), showing post-fault recovery over the deliberately short EMT horizon rather than claiming completed secondary settling. The sag activates current limiting during 0.342\% of integration samples; the transient current reaches 1.300~p.u., while the DC voltage remains in \([0.98093,1.02506]\)~p.u. The phase-current THD through the 40th harmonic in the final five cycles is 1.59\%. No modulation clipping occurs. Repeating the experiment at 1~\(\mu\)s changes the tail frequency metric by \(1.96\times10^{-6}\)~rad~s\(^{-1}\), peak current by \(1.14\times10^{-3}\)~p.u. (0.087\%), and minimum DC voltage by \(3.21\times10^{-5}\)~p.u.
+
+\subsection{Boundary of the present evidence}
+
+The executable package closes the modal sign check, nonlinear packet-level case39/case118 studies, a locked established-baseline comparison, integration-step checks, an averaged-actuator test, and a component-level explicit-switching EMT experiment. It does not contain a calibrated full-network EMT protection model, manufacturer-specific inner loops, HIL/CIL equipment, a laboratory converter, or field records. The EMT result supports implementation plausibility for the stated bridge and filter, but cannot validate unmodelled vendor controls or certify grid-code compliance. Those claims require independent CIL/HIL or laboratory evidence.
+
+\section{Discussion, positioning, and limitations}
+\label{sec:discussion}
+
+The two analytical layers address complementary gaps in the literature. Relative to small-signal and heterogeneous-delay studies \cite{Coelho17,Xu22}, the modal result is an exact first-loss boundary and the asynchronous result is a node-wise design rather than a case-specific margin. Relative to Ref.~\cite{SchifferFridman16}, the tuning inequality needs no selected delay value and the separate curve \eqref{eq:etacert} quantifies recovery. Comparisons with Refs.~\cite{Koerts21,Li24} require care: their scattering and primal--dual architectures cover unbounded constant link delays and optimal operation, whereas the present theorem covers measurable time-varying ages only within each finite \(H\). Its different value is the untransformed neighbour-state signal and a certificate directly relating GFM inertia, damping, recovery rate, and reserve. Hamad et al. provide stronger CIL evidence \cite{Hamad24}; the present component EMT test supports, but does not experimentally validate, the analytical architecture.
+
+The result should nevertheless be interpreted within the following boundaries.
+
+\begin{enumerate}[leftmargin=*]
+\item The exact margin applies to the modal benchmark \eqref{eq:benchmark} with a common time-aligned delay and proportional delayed Laplacian. It is not claimed to be exact for arbitrary heterogeneous delays.
+
+\item The asynchronous result is a local nonlinear result obtained through a robust linear certificate. Condition \eqref{eq:overdamp} is sufficient and can be conservative, especially for well-damped but oscillatory local channels.
+
+\item The phrase arbitrary bounded delay means that, for each chosen finite \(H\), every measurable delay trajectory in \([0,H]\) is covered. Corollary~\ref{cor:rate} quantifies the deterioration of the fixed-weight rate certificate; unbounded information age is not covered.
+
+\item The analytical GFM model does not include inner-loop, voltage, detailed DC-link, and protection dynamics. The component-level EMT experiment adds an explicit bridge, one LCL parameterisation, DC-link dynamics, and a virtual-impedance limiter, but is neither a calibrated full-network EMT model nor CIL/HIL evidence. Hardware-dependent operational claims therefore remain outside the present evidence.
+
+\item Economic dispatch is represented only through the selected equilibrium \(u^*\). A dynamic optimal-dispatch layer can be added, but its delayed primal--dual states require a separate stability analysis.
+
+\item The information-matched DAPI experiment is a transparent comparison with an established distributed secondary controller, not an exhaustive benchmark against predictor, scattering-transformation, LMI-synthesis, or recent supplementary-feedback designs. Reproducing those methods fairly would require their controller-specific models and tuning data; the present evidence therefore supports the reported trade-off only.
+\end{enumerate}
+
+These limitations also define useful extensions: directed lossy electrical networks, distributed optimal secondary control, event-triggered asynchronous communication, saturation-aware regional stability, and joint design of damping and communication scheduling.
+
+\section{Conclusions}
+
+This paper separates two questions often conflated in communication-assisted inverter control. A canonical modal grid yields the exact stable-delay interval, an inertia--delay paradox, and a closed-form critical inertia. For heterogeneous GFM networks, external positivity and weighted small gain give a receiver-side controller covering every prescribed finite asynchronous-age family without delay measurement, delay-rate restrictions, Laplacian eigenvalues, or LMIs. The new scalar certificate maps information age to a guaranteed recovery rate, while the reserve interval connects that guarantee to converter headroom. A locked matched-damping DAPI comparison shows a trade-off rather than artificial dominance: DAPI settles earlier in the case39 calibration-scale scenario, but the proposed architecture transfers unchanged to case118 and reaches the restoration threshold within 40~s. Root continuation, packet networks, averaged actuation, and an explicit-switching bridge support the mechanism at distinct fidelities. The energy-system implication is direct: synthetic inertia and aggressive coordination should be scheduled with communication quality, damping, recovery requirements, and reserve; component EMT evidence does not replace full-network or hardware qualification.
+
+\section*{CRediT authorship contribution statement}
+
+Chen Wu: Conceptualization, Methodology, Formal analysis, Investigation, Software, Validation, Visualization, Writing--original draft, Writing--review and editing.
+
+\section*{Declaration of competing interest}
+
+The author declares that he has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data availability}
+
+The complete reproducibility release contains source code, pinned MATPOWER source URLs and checksums, the 25-candidate DAPI calibration, deterministic packet-delay traces, the certified age--recovery-rate data, processed case39/case118 and averaged-actuator trajectories, explicit-switching EMT trajectories, step-halving checks, metrics, and plotting scripts. An identical version is supplied with the manuscript and will be deposited in a DOI-minting public repository before submission of the final version. No CIL/HIL, laboratory, proprietary, or field data are reported.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+
+During the preparation of this work, the author used OpenAI ChatGPT to support literature synthesis, manuscript structuring, mathematical exposition, language editing, and \LaTeX{} preparation. The author subsequently reviewed and edited the content, independently verified the mathematical arguments and references, and takes full responsibility for the content of the article.
+
+\section*{Funding}
+
+This work was supported by the Scientific Research Foundation for High-level Talents of Anhui University of Science and Technology [No.~2025yjrc0003], the National Natural Science Foundation of China [Grant No.~12526501], the Postdoctoral Fellowship Program of CPSF [Grant No.~GZB20260744], and the China Postdoctoral Science Foundation [Grant No.~2025M783063].
+
+\begin{thebibliography}{99}
+
+\bibitem{Milano18}
+F. Milano, F. D\"orfler, G. Hug, D.J. Hill, G. Verbi\v{c}, Foundations and challenges of low-inertia systems, in: 2018 Power Systems Computation Conference, Dublin, 2018, pp. 1--25.
+
+\bibitem{NRELroadmap}
+B. Kroposki et al., Research Roadmap on Grid-Forming Inverters, National Renewable Energy Laboratory, Golden, CO, 2020.
+
+\bibitem{Guerrero11}
+J.M. Guerrero, J.C. Vasquez, J. Matas, L.G. de Vicu\~na, M. Castilla, Hierarchical control of droop-controlled AC and DC microgrids---a general approach toward standardization, IEEE Trans. Ind. Electron. 58 (2011) 158--172.
+
+\bibitem{SimpsonPorco13}
+J.W. Simpson-Porco, F. D\"orfler, F. Bullo, Synchronization and power sharing for droop-controlled inverters in islanded microgrids, Automatica 49 (2013) 2603--2611.
+
+\bibitem{Schiffer14}
+J. Schiffer, R. Ortega, A. Astolfi, J. Raisch, T. Sezi, Conditions for stability of droop-controlled inverter-based microgrids, Automatica 50 (2014) 2457--2469.
+
+\bibitem{SimpsonPorcoDAPI}
+J.W. Simpson-Porco, Q. Shafiee, F. D\"orfler, J.C. V\'asquez, J.M. Guerrero, F. Bullo, Secondary frequency and voltage control of islanded microgrids via distributed averaging, IEEE Trans. Ind. Electron. 62 (2015) 7025--7038, doi:10.1109/TIE.2015.2436879.
+
+\bibitem{Coelho17}
+E.A.A. Coelho, D. Wu, J.M. Guerrero, J.C. Vasquez, T. Dragi\v{c}evi\'c, C. Stefanovi\'c, et al., Small-signal analysis of the microgrid secondary control considering a communication time delay, IEEE Trans. Ind. Electron. 63 (2016) 6257--6269.
+
+\bibitem{SchifferFridman16}
+J. Schiffer, F. D\"orfler, E. Fridman, Robustness of distributed averaging control in power systems: time delays and dynamic communication topology, Automatica 80 (2017) 261--271.
+
+\bibitem{Koerts21}
+F.J. Koerts, A. van der Schaft, C. De Persis, Secondary frequency control in power systems with arbitrary communication delays, SIAM J. Control Optim. 59 (2021) 3787--3804, doi:10.1137/19M1271154.
+
+\bibitem{Li24}
+M. Li, J.D. Watson, I. Lestas, Distributed optimal secondary frequency control in power networks with delay independent stability, IEEE Trans. Autom. Control 69 (2024) 3748--3763, doi:10.1109/TAC.2023.3333790.
+
+\bibitem{Xu22}
+L. Xu, Q. Guo, G. He, S. Jia, H. Sun, Novel properties of heterogeneous delay in inverter-based cyber--physical microgrids under fully distributed control, Appl. Energy 306 (2022) 118102.
+
+\bibitem{Hamad24}
+B.R. Hamad, A. Al-Durra, K.A. Al-Jaafari, H. Zeineldin, Y.A.-R.I. Mohamed, E. El-Saadany, Improving the robustness of distributed secondary control in autonomous microgrids to mitigate the effects of communication delays, Appl. Energy 364 (2024) 123167, doi:10.1016/j.apenergy.2024.123167.
+
+\bibitem{Kang24}
+W. Kang, Y. Guan, H. Wang, J.C. Vasquez, G.D. Agundis-Tinajero, J.M. Guerrero, Distributed control of virtual energy storage systems for voltage regulation in low voltage distribution networks subject to varying time delays, Appl. Energy 376 (2024) 124295.
+
+\bibitem{Ide25}
+T. Ide, Y. Hirase, E. Yoshimura, Y. Umezu, S. Bando, K. Sugimoto, Investigating and addressing synchronous instabilities in inverter-based resources within microgrids, Appl. Energy 377 (2025) 124379, doi:10.1016/j.apenergy.2024.124379.
+
+\bibitem{Sati25}
+S.E. Sati, A. Al-Durra, H.H. Zeineldin, T.H.M. El-Fouly, E.F. El-Saadany, Decentralized frequency restoration and stability enhancement for virtual synchronous machines at economic dispatch in islanded microgrid, Appl. Energy 377 (2025) 124544, doi:10.1016/j.apenergy.2024.124544.
+
+\bibitem{DorflerBullo12}
+F. D\"orfler, F. Bullo, Synchronization and transient stability in power networks and nonuniform Kuramoto oscillators, SIAM J. Control Optim. 50 (2012) 1616--1642.
+
+\bibitem{Prousalis22}
+D. Prousalis, L. Wetzel, Synchronization in the presence of time delays and inertia, Phys. Rev. E 105 (2022) 014210.
+
+\bibitem{HaleVL}
+J.K. Hale, S.M. Verduyn Lunel, Introduction to Functional Differential Equations, Springer, New York, 1993.
+
+\bibitem{MichielsNiculescu}
+W. Michiels, S.-I. Niculescu, Stability, Control, and Computation for Time-Delay Systems, second ed., SIAM, Philadelphia, 2014.
+
+\bibitem{GuKharitonovChen}
+K. Gu, V.L. Kharitonov, J. Chen, Stability of Time-Delay Systems, Birkh\"auser, Boston, 2003.
+
+\bibitem{LiuYuWang10}
+X. Liu, W. Yu, L. Wang, Stability analysis for continuous-time positive systems with time-varying delays, IEEE Trans. Autom. Control 55 (2010) 1024--1028.
+
+\bibitem{Briat18}
+C. Briat, Stability and performance analysis of linear positive systems with delays using input--output methods, Int. J. Control 91 (2018) 1669--1692.
+
+\bibitem{FarinaRinaldi}
+L. Farina, S. Rinaldi, Positive Linear Systems: Theory and Applications, Wiley, New York, 2000.
+
+\bibitem{BermanPlemmons}
+A. Berman, R.J. Plemmons, Nonnegative Matrices in the Mathematical Sciences, SIAM, Philadelphia, 1994.
+
+\bibitem{Zimmerman11}
+R.D. Zimmerman, C.E. Murillo-S\'anchez, R.J. Thomas, MATPOWER: steady-state operations, planning, and analysis tools for power systems research and education, IEEE Trans. Power Syst. 26 (2011) 12--19, doi:10.1109/TPWRS.2010.2051168.
+
+\end{thebibliography}
+
+\end{document}

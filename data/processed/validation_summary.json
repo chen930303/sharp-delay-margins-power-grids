@@ -1,0 +1,293 @@
+{
+  "modal": {
+    "critical_delay_s": 1.701680531293235,
+    "roots": [
+      {
+        "tau_over_tau_cr": 0.95,
+        "delay_s": 1.6165965047285733,
+        "root_real_s_inv": -0.004901811524625223,
+        "root_imag_s_inv": 0.7855369320490201,
+        "characteristic_residual": 1.3877787807814457e-16
+      },
+      {
+        "tau_over_tau_cr": 1.0,
+        "delay_s": 1.701680531293235,
+        "root_real_s_inv": 0.0,
+        "root_imag_s_inv": 0.7745966692414834,
+        "characteristic_residual": 0.0
+      },
+      {
+        "tau_over_tau_cr": 1.05,
+        "delay_s": 1.7867645578578968,
+        "root_real_s_inv": 0.004331881360462496,
+        "root_imag_s_inv": 0.7638033078596731,
+        "characteristic_residual": 8.326672684688674e-17
+      }
+    ]
+  },
+  "case39": {
+    "metrics": [
+      {
+        "case": "case39",
+        "controller": "primary_only",
+        "integration_step_s": 0.002,
+        "node_count": 10,
+        "frequency_nadir_rad_s": -0.12852407986906866,
+        "max_abs_frequency_rad_s": 0.12852407986906866,
+        "max_abs_rocof_rad_s2": 0.14365127156371482,
+        "settling_time_1e-3_s": null,
+        "max_angle_error_spread_rad": 0.2531054607343518,
+        "max_total_phase_separation_rad": 0.42251282263123235,
+        "peak_supplementary_power_pu": 0.0,
+        "control_effort_pu2_s": 0.0,
+        "tail_max_frequency_rad_s": 0.09548471254350974,
+        "final_max_angle_error_rad": 0.695866847487225,
+        "stable_phase_security": 1.0
+      },
+      {
+        "case": "case39",
+        "controller": "conventional_async_secondary",
+        "integration_step_s": 0.002,
+        "node_count": 10,
+        "frequency_nadir_rad_s": -10.093918329527728,
+        "max_abs_frequency_rad_s": 10.093918329527728,
+        "max_abs_rocof_rad_s2": 8.516130492917217,
+        "settling_time_1e-3_s": null,
+        "max_angle_error_spread_rad": 18.229815527177365,
+        "max_total_phase_separation_rad": 18.226443996994135,
+        "peak_supplementary_power_pu": 7.979180133806651,
+        "control_effort_pu2_s": 369.71838716493045,
+        "tail_max_frequency_rad_s": 10.093918329527728,
+        "final_max_angle_error_rad": 10.641768908068382,
+        "stable_phase_security": 0.0
+      },
+      {
+        "case": "case39",
+        "controller": "dapi",
+        "integration_step_s": 0.002,
+        "node_count": 10,
+        "frequency_nadir_rad_s": -0.03955144386620749,
+        "max_abs_frequency_rad_s": 0.03955144386620749,
+        "max_abs_rocof_rad_s2": 0.17582804862461068,
+        "settling_time_1e-3_s": 13.71,
+        "max_angle_error_spread_rad": 0.2531054607343518,
+        "max_total_phase_separation_rad": 0.4145230003983881,
+        "peak_supplementary_power_pu": 0.09617056581012567,
+        "control_effort_pu2_s": 0.10397506041921999,
+        "tail_max_frequency_rad_s": 0.0004083462013570883,
+        "final_max_angle_error_rad": 0.05307065859864112,
+        "stable_phase_security": 1.0
+      },
+      {
+        "case": "case39",
+        "controller": "proposed_operating_point",
+        "integration_step_s": 0.002,
+        "node_count": 10,
+        "frequency_nadir_rad_s": -0.06236357475368559,
+        "max_abs_frequency_rad_s": 0.07018851199228891,
+        "max_abs_rocof_rad_s2": 0.2812541331004576,
+        "settling_time_1e-3_s": 15.226,
+        "max_angle_error_spread_rad": 0.2531054607343518,
+        "max_total_phase_separation_rad": 0.414481752576075,
+        "peak_supplementary_power_pu": 0.15449563973077296,
+        "control_effort_pu2_s": 0.08517858141087337,
+        "tail_max_frequency_rad_s": 0.0005101966939164425,
+        "final_max_angle_error_rad": 0.0273682475072076,
+        "stable_phase_security": 1.0
+      },
+      {
+        "case": "case39",
+        "controller": "proposed_robust",
+        "integration_step_s": 0.002,
+        "node_count": 10,
+        "frequency_nadir_rad_s": -0.062349564657012455,
+        "max_abs_frequency_rad_s": 0.07014181881078926,
+        "max_abs_rocof_rad_s2": 0.28134460163037245,
+        "settling_time_1e-3_s": 15.238,
+        "max_angle_error_spread_rad": 0.2531054607343518,
+        "max_total_phase_separation_rad": 0.4144817407624107,
+        "peak_supplementary_power_pu": 0.1545474658712893,
+        "control_effort_pu2_s": 0.08521977302114327,
+        "tail_max_frequency_rad_s": 0.0005107730608160429,
+        "final_max_angle_error_rad": 0.027358335324788225,
+        "stable_phase_security": 1.0
+      }
+    ],
+    "convergence": {
+      "case": "case39",
+      "nominal_step_s": 0.002,
+      "refined_step_s": 0.001,
+      "final_angle_vector_max_difference_rad": 4.0819609314901584e-07,
+      "final_frequency_vector_max_difference_rad_s": 4.3475139035673016e-08
+    },
+    "trace": {
+      "case": "case39",
+      "maximum_effective_delay_s": 0.9168710832721301,
+      "sampled_maximum_effective_delay_s": 0.9000000000000021,
+      "mean_effective_delay_s": 0.4102094324540372,
+      "emitted_packets": 12500,
+      "dropped_packets": 176
+    }
+  },
+  "case118": {
+    "metrics": [
+      {
+        "case": "case118",
+        "controller": "primary_only",
+        "integration_step_s": 0.004,
+        "node_count": 54,
+        "frequency_nadir_rad_s": -0.10551453571301146,
+        "max_abs_frequency_rad_s": 0.10551453571301146,
+        "max_abs_rocof_rad_s2": 0.14885741739741487,
+        "settling_time_1e-3_s": null,
+        "max_angle_error_spread_rad": 0.8852829296352799,
+        "max_total_phase_separation_rad": 1.3480332768098737,
+        "peak_supplementary_power_pu": 0.0,
+        "control_effort_pu2_s": 0.0,
+        "tail_max_frequency_rad_s": 0.03946172360999059,
+        "final_max_angle_error_rad": 0.8700219947424784,
+        "stable_phase_security": 1.0
+      },
+      {
+        "case": "case118",
+        "controller": "conventional_async_secondary",
+        "integration_step_s": 0.004,
+        "node_count": 54,
+        "frequency_nadir_rad_s": -6527.038586556897,
+        "max_abs_frequency_rad_s": 6527.038586556897,
+        "max_abs_rocof_rad_s2": 6447.359106446015,
+        "settling_time_1e-3_s": null,
+        "max_angle_error_spread_rad": 11418.276379220777,
+        "max_total_phase_separation_rad": 11418.143385131774,
+        "peak_supplementary_power_pu": 6212.065928835291,
+        "control_effort_pu2_s": 465976099.5271019,
+        "tail_max_frequency_rad_s": 6527.038586556897,
+        "final_max_angle_error_rad": 6324.070211815414,
+        "stable_phase_security": 0.0
+      },
+      {
+        "case": "case118",
+        "controller": "dapi",
+        "integration_step_s": 0.004,
+        "node_count": 54,
+        "frequency_nadir_rad_s": -0.03890238252472634,
+        "max_abs_frequency_rad_s": 0.03890238252472634,
+        "max_abs_rocof_rad_s2": 0.17919973500132727,
+        "settling_time_1e-3_s": null,
+        "max_angle_error_spread_rad": 0.2518086132329339,
+        "max_total_phase_separation_rad": 0.6198392448330328,
+        "peak_supplementary_power_pu": 0.10556606088766954,
+        "control_effort_pu2_s": 0.11608034648113866,
+        "tail_max_frequency_rad_s": 0.0024703187347207968,
+        "final_max_angle_error_rad": 0.07605494738779164,
+        "stable_phase_security": 1.0
+      },
+      {
+        "case": "case118",
+        "controller": "proposed_operating_point",
+        "integration_step_s": 0.004,
+        "node_count": 54,
+        "frequency_nadir_rad_s": -0.057053274741250166,
+        "max_abs_frequency_rad_s": 0.06432228740732225,
+        "max_abs_rocof_rad_s2": 0.25535248419844253,
+        "settling_time_1e-3_s": 25.664,
+        "max_angle_error_spread_rad": 0.2518086132329339,
+        "max_total_phase_separation_rad": 0.6198392448330328,
+        "peak_supplementary_power_pu": 0.20906630615903116,
+        "control_effort_pu2_s": 0.1421799545698535,
+        "tail_max_frequency_rad_s": 0.0004821417871444863,
+        "final_max_angle_error_rad": 0.044197922858824096,
+        "stable_phase_security": 1.0
+      },
+      {
+        "case": "case118",
+        "controller": "proposed_robust",
+        "integration_step_s": 0.004,
+        "node_count": 54,
+        "frequency_nadir_rad_s": -0.057050437005834884,
+        "max_abs_frequency_rad_s": 0.0643034174342725,
+        "max_abs_rocof_rad_s2": 0.2553549267299265,
+        "settling_time_1e-3_s": 25.66,
+        "max_angle_error_spread_rad": 0.2518086132329339,
+        "max_total_phase_separation_rad": 0.6198392448330328,
+        "peak_supplementary_power_pu": 0.20907218687212425,
+        "control_effort_pu2_s": 0.14216270955023214,
+        "tail_max_frequency_rad_s": 0.00048217636507304136,
+        "final_max_angle_error_rad": 0.044197909560417456,
+        "stable_phase_security": 1.0
+      }
+    ],
+    "convergence": {
+      "case": "case118",
+      "nominal_step_s": 0.004,
+      "refined_step_s": 0.002,
+      "final_angle_vector_max_difference_rad": 2.148445867274952e-07,
+      "final_frequency_vector_max_difference_rad_s": 2.168749905671289e-08
+    },
+    "trace": {
+      "case": "case118",
+      "maximum_effective_delay_s": 0.92960435011112,
+      "sampled_maximum_effective_delay_s": 0.9200000000000017,
+      "mean_effective_delay_s": 0.40589242415829097,
+      "emitted_packets": 108000,
+      "dropped_packets": 946
+    }
+  },
+  "averaged_converter": {
+    "frequency_nadir_rad_s": -0.028631350033533783,
+    "max_abs_frequency_rad_s": 0.028631350033533783,
+    "max_abs_rocof_rad_s2": 0.06637108727476507,
+    "settling_time_1e-3_s": null,
+    "max_angle_error_spread_rad": 0.07516337866062148,
+    "max_total_phase_separation_rad": 0.39956721068617385,
+    "peak_supplementary_power_pu": 0.049999999999562006,
+    "control_effort_pu2_s": 0.07576005785128379,
+    "tail_max_frequency_rad_s": 0.0027004596060255137,
+    "final_max_angle_error_rad": 0.08017739478899857,
+    "stable_phase_security": 1.0,
+    "saturation_fraction": 0.0017766074464184527,
+    "minimum_dc_voltage_pu": 0.9995721237244894,
+    "maximum_dc_voltage_pu": 1.0001861276162691
+  },
+  "certified_decay_rate": {
+    "case39": {
+      "weighted_static_gain_ratio": 0.9368991721853472,
+      "certified_rate_at_zero_delay_s_inv": 0.04091187673804521,
+      "certified_rate_at_0p90_s_s_inv": 0.032731794489871464,
+      "certified_rate_at_1p20_s_s_inv": 0.03066556802451696,
+      "minimum_weight": 6.2331867396988585,
+      "maximum_weight": 9.491999943961396
+    },
+    "case118": {
+      "weighted_static_gain_ratio": 0.9444723957421495,
+      "certified_rate_at_zero_delay_s_inv": 0.03714273721339732,
+      "certified_rate_at_0p90_s_s_inv": 0.02943959445010642,
+      "certified_rate_at_1p20_s_s_inv": 0.027517752435978277,
+      "minimum_weight": 5.475589802337934,
+      "maximum_weight": 10.939322341743393
+    }
+  },
+  "dapi_calibration": {
+    "integral_gain": 0.4,
+    "consensus_gain": 1.2,
+    "protocol": "minimum 1e-3 settling time among phase-secure candidates on synchronous case39; effort breaks ties",
+    "candidate_count": 25
+  },
+  "switching_emt": {
+    "switching_frequency_hz": 10000.0,
+    "integration_step_s": 2e-06,
+    "maximum_abs_frequency_error_rad_s": 0.017959927438422764,
+    "tail_max_frequency_error_rad_s": 0.007228959938558012,
+    "maximum_abs_angle_error_rad": 0.014682797150688334,
+    "maximum_current_pu_peak": 1.3004974747251885,
+    "minimum_dc_voltage_pu": 0.9809333407940569,
+    "maximum_dc_voltage_pu": 1.0250556831745905,
+    "modulation_clip_fraction": 0.0,
+    "current_limiter_fraction": 0.003423996576003424,
+    "phase_current_thd_40th": 0.015897332415208652,
+    "refined_integration_step_s": 1e-06,
+    "step_halving_tail_frequency_difference_rad_s": 1.9628594492455964e-06,
+    "step_halving_peak_current_difference_pu": 0.0011351194758411065,
+    "step_halving_minimum_dc_voltage_difference_pu": 3.210148300691884e-05
+  }
+}
